@@ -1,34 +1,5 @@
 from queue import PriorityQueue
 
-
-def dijkstra(grafo, origen):
-    distancias = {nodo: float("inf") for nodo in grafo}
-    predecesores = {nodo: None for nodo in grafo}
-    procesado = {nodo: False for nodo in grafo}
-
-    distancias[origen] = 0
-    cola = PriorityQueue()
-    cola.put((0, origen))
-
-    while not cola.empty():
-        distancia_actual, nodo = cola.get()
-
-        if procesado[nodo]:
-            continue
-
-        procesado[nodo] = True
-
-        for vecino, datos in grafo[nodo].items():
-            nueva_distancia = distancia_actual + datos["weight"]
-
-            if not procesado[vecino] and nueva_distancia < distancias[vecino]:
-                distancias[vecino] = nueva_distancia
-                predecesores[vecino] = nodo
-                cola.put((nueva_distancia, vecino))
-
-    return distancias, predecesores
-
-
 # Punto 3. Sectorización
 """Divide la red en sectores abastecidos por una sola fuente.
 
@@ -69,3 +40,31 @@ def sectorizar(grafo, fuentes):
                 tuberias_cerradas.append((nodo, vecino))
 
     return sectores, tuberias_cerradas
+
+
+def dijkstra(grafo, origen):
+    distancias = {nodo: float("inf") for nodo in grafo}
+    predecesores = {nodo: None for nodo in grafo}
+    procesado = {nodo: False for nodo in grafo}
+
+    distancias[origen] = 0
+    cola = PriorityQueue()
+    cola.put((0, origen))
+
+    while not cola.empty():
+        distancia_actual, nodo = cola.get()
+
+        if procesado[nodo]:
+            continue
+
+        procesado[nodo] = True
+
+        for vecino, datos in grafo[nodo].items():
+            nueva_distancia = distancia_actual + datos["weight"]
+
+            if not procesado[vecino] and nueva_distancia < distancias[vecino]:
+                distancias[vecino] = nueva_distancia
+                predecesores[vecino] = nodo
+                cola.put((nueva_distancia, vecino))
+
+    return distancias, predecesores
