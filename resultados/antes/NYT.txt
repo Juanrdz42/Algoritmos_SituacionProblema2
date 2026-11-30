@@ -1,0 +1,94 @@
+Punto 1. Red de distribución
+Nodos: 20 | Tuberías: 21
+Fuentes: [17, 19] | Oficina: 5
+
+Punto 2. Longitud de las tuberías
+1-2: capacidad 181, longitud 261.20
+2-3: capacidad 183, longitud 230.23
+3-4: capacidad 183, longitud 248.65
+4-5: capacidad 181, longitud 207.04
+5-6: capacidad 181, longitud 211.61
+6-7: capacidad 181, longitud 187.38
+7-8: capacidad 133, longitud 187.95
+8-9: capacidad 133, longitud 185.42
+9-10: capacidad 183, longitud 182.21
+11-9: capacidad 205, longitud 275.14
+12-11: capacidad 207, longitud 236.54
+13-12: capacidad 205, longitud 213.41
+14-13: capacidad 205, longitud 351.43
+15-14: capacidad 205, longitud 281.11
+1-15: capacidad 207, longitud 322.33
+10-17: capacidad 73, longitud 473.07
+12-18: capacidad 75, longitud 362.02
+18-19: capacidad 61, longitud 309.65
+11-20: capacidad 63, longitud 386.59
+20-16: capacidad 63, longitud 426.41
+9-16: capacidad 75, longitud 480.84
+
+Punto 3. Sectorización
+Fuente 17: [3, 4, 5, 6, 7, 8, 9, 10, 16, 17]
+Fuente 19: [1, 2, 11, 12, 13, 14, 15, 18, 19, 20]
+Conexiones cerradas: [(2, 3), (9, 11), (16, 20)]
+
+Punto 4. Frescura del agua
+Fuente 17: nodo 3, distancia 1883.33
+Fuente 19: nodo 2, distancia 2101.17
+
+Punto 5. Flujo máximo por sector
+17 -> 3: 73
+  4 -> 3: 73 de 183
+  5 -> 4: 73 de 181
+  6 -> 5: 73 de 181
+  7 -> 6: 73 de 181
+  8 -> 7: 73 de 133
+  9 -> 8: 73 de 133
+  10 -> 9: 73 de 183
+  17 -> 10: 73 de 73
+  9 -> 16: 0 de 75
+19 -> 2: 61
+  1 -> 2: 61 de 181
+  11 -> 12: 0 de 207
+  12 -> 13: 61 de 205
+  13 -> 14: 61 de 205
+  14 -> 15: 61 de 205
+  15 -> 1: 61 de 207
+  18 -> 12: 61 de 75
+  19 -> 18: 61 de 61
+  11 -> 20: 0 de 63
+
+Punto 6. Muestreo con la oficina actual
+Ruta: 5 -> 4 -> 3 -> 2 -> 1 -> 15 -> 14 -> 13 -> 12 -> 11 -> 9 -> 10 -> 17 -> 10 -> 9 -> 8 -> 7 -> 8 -> 9 -> 16 -> 20 -> 11 -> 12 -> 18 -> 19 -> 18 -> 12 -> 11 -> 9 -> 8 -> 7 -> 6 -> 5
+Longitud de cada tramo:
+  5 -> 4: 207.04
+  4 -> 3: 248.65
+  3 -> 2: 230.23
+  2 -> 1: 261.20
+  1 -> 15: 322.33
+  15 -> 14: 281.11
+  14 -> 13: 351.43
+  13 -> 12: 213.41
+  12 -> 11: 236.54
+  11 -> 9: 275.14
+  9 -> 10: 182.21
+  10 -> 17: 473.07
+  17 -> 10: 473.07
+  10 -> 9: 182.21
+  9 -> 8: 185.42
+  8 -> 7: 187.95
+  7 -> 8: 187.95
+  8 -> 9: 185.42
+  9 -> 16: 480.84
+  16 -> 20: 426.41
+  20 -> 11: 386.59
+  11 -> 12: 236.54
+  12 -> 18: 362.02
+  18 -> 19: 309.65
+  19 -> 18: 309.65
+  18 -> 12: 362.02
+  12 -> 11: 236.54
+  11 -> 9: 275.14
+  9 -> 8: 185.42
+  8 -> 7: 187.95
+  7 -> 6: 187.38
+  6 -> 5: 211.61
+Distancia total: 8842.16

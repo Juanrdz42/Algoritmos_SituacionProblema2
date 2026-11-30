@@ -1,19 +1,19 @@
 from queue import PriorityQueue
 
 # Punto 3. Sectorización
-"""Divide la red en sectores abastecidos por una sola fuente.
+"""Cada sector reúne los nodos que quedan más cerca de la misma fuente al
+seguir las tuberías. Se usa Dijkstra porque las longitudes son no negativas y
+una sola ejecución desde una fuente calcula la distancia a todos los nodos.
 
-    Dijkstra calcula las distancias por tuberías en una corrida por fuente.
-    Cada nodo se asigna a la fuente más cercana (menor ID en caso de empate).
-    Se cierran las tuberías que conectan sectores distintos.
+dijkstra calcula esas distancias y los predecesores de cada camino.
+calcular_distancias_fuentes guarda un resultado por fuente para reutilizarlo.
+sectorizar compara las distancias, elige la fuente con menor ID si hay empate
+y devuelve los sectores y las conexiones que se cierran entre ellos.
 """
-def sectorizar(grafo, fuentes):
-    
+def sectorizar(grafo, fuentes, distancias_por_fuente=None):
     fuentes = sorted(fuentes)
-    distancias_por_fuente = {}
-
-    for fuente in fuentes:
-        distancias_por_fuente[fuente], _ = dijkstra(grafo, fuente)
+    if distancias_por_fuente is None:
+        distancias_por_fuente = calcular_distancias_fuentes(grafo, fuentes)
 
     sectores = {fuente: [] for fuente in fuentes}
     fuente_por_nodo = {}
@@ -40,6 +40,14 @@ def sectorizar(grafo, fuentes):
                 tuberias_cerradas.append((nodo, vecino))
 
     return sectores, tuberias_cerradas
+
+
+def calcular_distancias_fuentes(grafo, fuentes):
+    distancias_por_fuente = {}
+    for fuente in fuentes:
+        distancias_por_fuente[fuente], _ = dijkstra(grafo, fuente)
+
+    return distancias_por_fuente
 
 
 def dijkstra(grafo, origen):

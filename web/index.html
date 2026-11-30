@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Red de distribución de agua</title>
+  <link rel="stylesheet" href="/estilos.css">
+</head>
+<body>
+  <main>
+    <header class="encabezado">
+      <div>
+        <h1>Red de distribución de agua</h1>
+        <p class="ayuda-inicial">Elige una instancia de la carpeta <code>graphs</code>, como <code>NYT.txt</code>.</p>
+      </div>
+      <form id="carga">
+        <label for="archivo">Archivo de la red (.txt)</label>
+        <div class="controles">
+          <input id="archivo" type="file" accept=".txt,text/plain" required>
+          <button>Analizar red</button>
+        </div>
+        <p id="estado" role="status"></p>
+      </form>
+    </header>
+
+    <section id="resultados" hidden>
+      <div class="resumen">
+        <h2 id="instancia"></h2>
+        <p id="resumen"></p>
+      </div>
+      <div class="resultados-grid">
+        <div class="panel panel-mapa">
+          <h3>Mapa de sectores</h3>
+          <canvas id="mapa" width="800" height="490" aria-label="Mapa de nodos y tuberías por sector"></canvas>
+          <div class="leyenda">
+            <span><i class="marca-fuente" aria-hidden="true"></i> Fuente</span>
+            <span><i class="marca-cierre" aria-hidden="true"></i> Tubería a cerrar</span>
+          </div>
+        </div>
+        <div class="detalles">
+          <div class="panel">
+            <h3>Sectores y cierres</h3>
+            <ul id="sectores"></ul>
+            <p id="cerradas"></p>
+          </div>
+          <div class="panel">
+            <h3>Tuberías</h3>
+            <table>
+              <thead><tr><th scope="col">Conexión</th><th scope="col">Capacidad</th><th scope="col">Longitud</th></tr></thead>
+              <tbody id="tuberias"></tbody>
+            </table>
+            <nav class="paginacion" aria-label="Páginas de la tabla de tuberías">
+              <button id="anterior" type="button">Anterior</button>
+              <span id="rango" aria-live="polite"></span>
+              <button id="siguiente" type="button">Siguiente</button>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const porId = (id) => document.getElementById(id);
+    const paleta = ["#176485", "#b25914", "#28745b", "#854dab", "#9b3566"];
+    const formato = new Intl.NumberFormat("es-MX", { maximumFractionDigits: 2 });
+    const conexion = (u, v) => [Number(u), Number(v)].sort((a, b) => a - b).join("-");
+
+    const filasPorPagina = 7;
+    let tuberias = [];
+    let pagina = 0;
+
+    function mostrar(datos, nombre) {
+      porId("instancia").textContent = nombre;
+      porId("resumen").textContent = Object.keys(datos.nodos).length + " nodos · " +
+        datos.tuberias.length + " tuberías · " + datos.fuentes.length + " fuentes";
+      porId("cerradas").textContent = datos.cerradas.length
+        ? "Tuberías a cerrar: " + datos.cerradas.map(([u, v]) => u + "–" + v).join(", ")
+        : "Sin tuberías que cerrar.";
+
+      const colores = {};
+      porId("sectores").replaceChildren();
+      Object.entries(datos.sectores).forEach(([fuente, nodos], i) => {
+        const color = paleta[i % paleta.length];
+        nodos.forEach((nodo) => { colores[nodo] = color; });
+        const item = document.createElement("li");
+        item.style.borderColor = color;
+        item.textContent = "Fuente " + fuente + ": " + [...nodos].sort((a, b) => a - b).join(", ");
+        porId("sectores").append(item);
+      });
+      const sinFuente = Object.keys(datos.nodos).filter((nodo) => !colores[nodo]);
+      if (sinFuente.length) {
+        const item = document.createElement("li");
+        item.textContent = "Sin fuente alcanzable: " + sinFuente.join(", ");
+        porId("sectores").append(item);
+      }
+
+      tuberias = datos.tuberias;
+      pagina = 0;
+      mostrarPagina();
+      dibujarMapa(datos, colores);
+      porId("resultados").hidden = false;
+      document.querySelector("main").classList.add("con-resultados");
+    }
+
+    function mostrarPagina() {
+      const inicio = pagina * filasPorPagina;
+      const fin = Math.min(inicio + filasPorPagina, tuberias.length);
+      const tabla = porId("tuberias");
+      tabla.replaceChildren();
+      for (const [u, v, capacidad, longitud] of tuberias.slice(inicio, fin)) {
+        const fila = tabla.insertRow();
+        for (const valor of [u + "–" + v, formato.format(capacidad), formato.format(longitud)]) {
+          fila.insertCell().textContent = valor;
+        }
+      }
+      porId("rango").textContent = tuberias.length
+        ? (inicio + 1) + "–" + fin + " de " + tuberias.length
+        : "0 tuberías";
+      porId("anterior").disabled = pagina === 0;
+      porId("siguiente").disabled = fin === tuberias.length;
+    }
+
+    porId("anterior").addEventListener("click", () => {
+      pagina -= 1;
+      mostrarPagina();
+    });
+    porId("siguiente").addEventListener("click", () => {
+      pagina += 1;
+      mostrarPagina();
+    });
+
+    function dibujarMapa(datos, colores) {
+      const mapa = porId("mapa");
+      const contexto = mapa.getContext("2d");
+      const puntos = Object.values(datos.nodos);
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const [x, y] of puntos) {
+        minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+      }
+      const ancho = maxX - minX;
+      const alto = maxY - minY;
+      const escala = Math.min((mapa.width - 80) / (ancho || 1), (mapa.height - 80) / (alto || 1));
+      const margenX = (mapa.width - ancho * escala) / 2;
+      const margenY = (mapa.height - alto * escala) / 2;
+      const posicion = ([x, y]) => [margenX + (x - minX) * escala, margenY + (maxY - y) * escala];
+      const cierres = new Set(datos.cerradas.map(([u, v]) => conexion(u, v)));
+      contexto.clearRect(0, 0, mapa.width, mapa.height);
+
+      for (const [u, v] of datos.tuberias) {
+        const cerrada = cierres.has(conexion(u, v));
+        contexto.strokeStyle = cerrada ? "#b9233b" : "#a7bcc5";
+        contexto.lineWidth = cerrada ? 3 : 1.5;
+        contexto.setLineDash(cerrada ? [8, 5] : []);
+        contexto.beginPath();
+        contexto.moveTo(...posicion(datos.nodos[u]));
+        contexto.lineTo(...posicion(datos.nodos[v]));
+        contexto.stroke();
+      }
+
+      contexto.setLineDash([]);
+      const marcas = Object.entries(datos.nodos).map(([etiqueta, coordenadas]) => {
+        const [x, y] = posicion(coordenadas);
+        const radio = datos.fuentes.includes(Number(etiqueta)) ? 8 : 4;
+        return { etiqueta, x, y, radio, color: colores[etiqueta] || "#677685" };
+      });
+
+      for (const { x, y, radio, color } of marcas) {
+        contexto.fillStyle = color;
+        contexto.beginPath();
+        contexto.arc(x, y, radio, 0, 2 * Math.PI);
+        contexto.fill();
+      }
+      dibujarEtiquetas(contexto, marcas);
+    }
+
+    function dibujarEtiquetas(contexto, marcas) {
+      contexto.font = "13px system-ui";
+      contexto.textBaseline = "middle";
+      const cajas = marcas.map(({x, y, radio}) => ({
+        izquierda: x - radio, derecha: x + radio, arriba: y - radio, abajo: y + radio,
+      }));
+      const { width, height } = contexto.canvas;
+      const direcciones = [[1, -1], [1, 1], [-1, -1], [-1, 1], [1, 0], [-1, 0], [0, -1], [0, 1]];
+
+      for (const { etiqueta, x, y, radio } of marcas) {
+        const mitad = contexto.measureText(etiqueta).width / 2;
+        let lugar;
+        for (const margen of [4, 13, 23, 35]) {
+          for (const [dx, dy] of direcciones) {
+            const cx = x + dx * (radio + margen + mitad);
+            const cy = y + dy * (radio + margen + 3);
+            const caja = { izquierda: cx - mitad - 2, derecha: cx + mitad + 2,
+                           arriba: cy - 8, abajo: cy + 8 };
+            const dentro = caja.izquierda >= 0 && caja.derecha <= width &&
+              caja.arriba >= 0 && caja.abajo <= height;
+            const ocupada = cajas.some((otra) =>
+              caja.izquierda < otra.derecha && caja.derecha > otra.izquierda &&
+              caja.arriba < otra.abajo && caja.abajo > otra.arriba);
+            if (dentro && !ocupada) {
+              lugar = { cx, cy, caja, margen };
+              break;
+            }
+          }
+          if (lugar) break;
+        }
+
+        if (!lugar) {
+          lugar = { cx: x + radio + mitad + 4, cy: y - radio - 6, margen: 4 };
+        } else {
+          cajas.push(lugar.caja);
+        }
+        if (lugar.margen > 4) {
+          contexto.strokeStyle = "#77838a";
+          contexto.lineWidth = 0.8;
+          contexto.beginPath();
+          contexto.moveTo(x, y);
+          contexto.lineTo(lugar.cx, lugar.cy);
+          contexto.stroke();
+        }
+        contexto.lineWidth = 2.5;
+        contexto.strokeStyle = "#fff";
+        contexto.strokeText(etiqueta, lugar.cx - mitad, lugar.cy);
+        contexto.fillStyle = "#24343c";
+        contexto.fillText(etiqueta, lugar.cx - mitad, lugar.cy);
+      }
+    }
+
+    porId("carga").addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      const archivo = porId("archivo").files[0];
+      const boton = evento.currentTarget.querySelector("button");
+      if (!archivo) return;
+      boton.disabled = true;
+      const estado = porId("estado");
+      estado.classList.remove("solo-lectores");
+      estado.textContent = "Analizando la red…";
+
+      try {
+        const respuesta = await fetch("/analizar", { method: "POST", body: archivo });
+        const datos = await respuesta.json();
+        if (!respuesta.ok) throw new Error(datos.error);
+        mostrar(datos, archivo.name);
+        estado.classList.add("solo-lectores");
+        estado.textContent = "Análisis completado.";
+      } catch (error) {
+        estado.textContent = error.message;
+      } finally {
+        boton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

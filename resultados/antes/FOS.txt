@@ -1,0 +1,174 @@
+Punto 1. Red de distribución
+Nodos: 37 | Tuberías: 58
+Fuentes: [7, 37] | Oficina: 4
+
+Punto 2. Longitud de las tuberías
+1-17: capacidad 43.8, longitud 906.23
+17-2: capacidad 19, longitud 1796.34
+2-3: capacidad 17, longitud 817.15
+3-4: capacidad 19, longitud 2112.64
+4-5: capacidad 29, longitud 1432.86
+5-6: capacidad 19, longitud 2284.79
+6-7: capacidad 19, longitud 926.37
+7-24: capacidad 17, longitud 1363.56
+24-8: capacidad 17, longitud 899.16
+8-28: capacidad 17, longitud 983.08
+28-9: capacidad 21.4, longitud 1193.37
+9-36: capacidad 33.6, longitud 1253.32
+36-1: capacidad 54.4, longitud 1428.56
+1-31: capacidad 205.6, longitud 505.47
+31-10: capacidad 187, longitud 1230.77
+10-11: capacidad 148.2, longitud 977.40
+11-19: capacidad 91, longitud 1107.26
+19-12: capacidad 76.6, longitud 666.69
+12-4: capacidad 41.8, longitud 365.17
+2-18: capacidad 43.8, longitud 1102.00
+18-10: capacidad 74.6, longitud 569.95
+10-32: capacidad 103.2, longitud 345.37
+32-27: capacidad 91, longitud 523.66
+27-16: capacidad 76.6, longitud 680.09
+16-25: capacidad 64.4, longitud 556.61
+25-8: capacidad 35.6, longitud 980.02
+3-11: capacidad 41.8, longitud 1321.98
+11-26: capacidad 105.2, longitud 564.75
+26-15: capacidad 91, longitud 773.03
+15-22: capacidad 62.4, longitud 547.43
+22-7: capacidad 27, longitud 2159.70
+5-13: capacidad 19, longitud 528.72
+13-14: capacidad 19, longitud 762.00
+14-20: capacidad 41.8, longitud 261.58
+20-15: capacidad 54.4, longitud 732.83
+15-16: capacidad 19, longitud 1234.54
+16-29: capacidad 17, longitud 927.57
+29-30: capacidad 17, longitud 385.07
+30-9: capacidad 17, longitud 841.50
+17-18: capacidad 17, longitud 1593.90
+12-13: capacidad 43.8, longitud 1376.03
+19-20: capacidad 17, longitud 1365.46
+14-21: capacidad 35.6, longitud 440.06
+21-6: capacidad 35.6, longitud 1426.62
+21-22: capacidad 43.8, longitud 996.32
+22-23: capacidad 17, longitud 699.04
+24-23: capacidad 33.6, longitud 1391.31
+23-25: capacidad 54.4, longitud 512.85
+26-27: capacidad 19, longitud 1220.07
+28-29: capacidad 19, longitud 996.04
+29-33: capacidad 35.6, longitud 1458.96
+32-33: capacidad 19, longitud 974.65
+33-34: capacidad 54.4, longitud 240.62
+31-34: capacidad 74.6, longitud 413.68
+34-35: capacidad 33.6, longitud 1121.14
+30-35: capacidad 23.4, longitud 700.40
+35-36: capacidad 35.6, longitud 566.47
+37-1: capacidad 232.2, longitud 612.00
+
+Punto 3. Sectorización
+Fuente 7: [4, 5, 6, 7, 8, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 26, 28]
+Fuente 37: [1, 2, 3, 9, 10, 11, 17, 18, 27, 29, 30, 31, 32, 33, 34, 35, 36, 37]
+Conexiones cerradas: [(3, 4), (9, 28), (11, 19), (11, 26), (16, 27), (16, 29), (26, 27), (28, 29)]
+
+Punto 4. Frescura del agua
+Fuente 7: nodo 12, distancia 4931.09
+Fuente 37: nodo 3, distancia 4131.72
+
+Punto 5. Flujo máximo por sector
+7 -> 12: 55
+  5 -> 4: 19 de 29
+  6 -> 5: 19 de 19
+  7 -> 6: 19 de 19
+  7 -> 24: 9 de 17
+  8 -> 24: 0 de 17
+  8 -> 28: 0 de 17
+  19 -> 12: 17 de 76.6
+  4 -> 12: 19 de 41.8
+  16 -> 25: 0 de 64.4
+  8 -> 25: 0 de 35.6
+  15 -> 26: 0 de 91
+  22 -> 15: 17 de 62.4
+  7 -> 22: 27 de 27
+  5 -> 13: 0 de 19
+  14 -> 13: 19 de 19
+  14 -> 20: 0 de 41.8
+  15 -> 20: 17 de 54.4
+  15 -> 16: 0 de 19
+  13 -> 12: 19 de 43.8
+  20 -> 19: 17 de 17
+  21 -> 14: 19 de 35.6
+  6 -> 21: 0 de 35.6
+  22 -> 21: 19 de 43.8
+  23 -> 22: 9 de 17
+  24 -> 23: 9 de 33.6
+  23 -> 25: 0 de 54.4
+37 -> 3: 58.8
+  1 -> 17: 17 de 43.8
+  17 -> 2: 17 de 19
+  2 -> 3: 17 de 17
+  9 -> 36: 0 de 33.6
+  36 -> 1: 0 de 54.4
+  1 -> 31: 41.8 de 205.6
+  31 -> 10: 41.8 de 187
+  10 -> 11: 41.8 de 148.2
+  2 -> 18: 0 de 43.8
+  10 -> 18: 0 de 74.6
+  10 -> 32: 0 de 103.2
+  27 -> 32: 0 de 91
+  11 -> 3: 41.8 de 41.8
+  29 -> 30: 0 de 17
+  9 -> 30: 0 de 17
+  17 -> 18: 0 de 17
+  29 -> 33: 0 de 35.6
+  32 -> 33: 0 de 19
+  33 -> 34: 0 de 54.4
+  31 -> 34: 0 de 74.6
+  34 -> 35: 0 de 33.6
+  30 -> 35: 0 de 23.4
+  35 -> 36: 0 de 35.6
+  37 -> 1: 58.8 de 232.2
+
+Punto 6. Muestreo con la oficina actual
+Ruta: 4 -> 12 -> 19 -> 11 -> 3 -> 11 -> 26 -> 15 -> 22 -> 23 -> 25 -> 16 -> 27 -> 32 -> 10 -> 18 -> 2 -> 17 -> 1 -> 37 -> 1 -> 31 -> 34 -> 33 -> 34 -> 35 -> 36 -> 9 -> 30 -> 29 -> 28 -> 8 -> 24 -> 7 -> 6 -> 21 -> 14 -> 20 -> 14 -> 13 -> 5 -> 4 -> 12 -> 4
+Longitud de cada tramo:
+  4 -> 12: 365.17
+  12 -> 19: 666.69
+  19 -> 11: 1107.26
+  11 -> 3: 1321.98
+  3 -> 11: 1321.98
+  11 -> 26: 564.75
+  26 -> 15: 773.03
+  15 -> 22: 547.43
+  22 -> 23: 699.04
+  23 -> 25: 512.85
+  25 -> 16: 556.61
+  16 -> 27: 680.09
+  27 -> 32: 523.66
+  32 -> 10: 345.37
+  10 -> 18: 569.95
+  18 -> 2: 1102.00
+  2 -> 17: 1796.34
+  17 -> 1: 906.23
+  1 -> 37: 612.00
+  37 -> 1: 612.00
+  1 -> 31: 505.47
+  31 -> 34: 413.68
+  34 -> 33: 240.62
+  33 -> 34: 240.62
+  34 -> 35: 1121.14
+  35 -> 36: 566.47
+  36 -> 9: 1253.32
+  9 -> 30: 841.50
+  30 -> 29: 385.07
+  29 -> 28: 996.04
+  28 -> 8: 983.08
+  8 -> 24: 899.16
+  24 -> 7: 1363.56
+  7 -> 6: 926.37
+  6 -> 21: 1426.62
+  21 -> 14: 440.06
+  14 -> 20: 261.58
+  20 -> 14: 261.58
+  14 -> 13: 762.00
+  13 -> 5: 528.72
+  5 -> 4: 1432.86
+  4 -> 12: 365.17
+  12 -> 4: 365.17
+Distancia total: 32164.31

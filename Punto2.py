@@ -1,8 +1,13 @@
 import math
 # Punto 2. Longitud de las tuberías
-"""Agrega la distancia euclidiana a cada arista y al grafo para Dijkstra.
-    Devuelve una lista de tuplas (origen, destino, capacidad, longitud).
-    """
+"""La longitud de cada tubería se calcula a partir de las coordenadas de sus
+extremos. Se usa la distancia euclidiana porque el archivo solo da la
+ubicación de esos dos puntos.
+
+distancia obtiene la longitud de un segmento. calcular_longitudes arma una
+lista con los extremos, la capacidad y la longitud de cada tubería. También
+guarda la longitud como peso en el grafo para usarla en los caminos más cortos.
+"""
 
 def distancia(p1, p2):
 

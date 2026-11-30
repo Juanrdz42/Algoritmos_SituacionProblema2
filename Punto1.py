@@ -1,6 +1,13 @@
 # Punto 1. Lectura de la red
-"""Lee una instancia y devuelve la red, 
-las fuentes y los datos de expansión."""
+"""El archivo se lee por secciones porque cada una guarda datos distintos.
+Los IDs del archivo sirven como llaves para encontrar las coordenadas y los
+vecinos de cada nodo. Cada conexión se registra en ambos sentidos y las
+tuberías se guardan en una lista para conservar todas las capacidades, incluso
+si dos tuberías unen el mismo par de nodos.
+
+leer_grafo devuelve los nodos, el grafo, las tuberías, las fuentes, la oficina
+actual y los datos que se necesitan para ampliar la red.
+"""
 def leer_grafo(archivo):
     
     nodos = {}
