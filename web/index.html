@@ -35,9 +35,44 @@
           <div class="leyenda">
             <span><i class="marca-fuente" aria-hidden="true"></i> Fuente</span>
             <span><i class="marca-cierre" aria-hidden="true"></i> Tubería a cerrar</span>
+            <span><i class="marca-lejano" aria-hidden="true"></i> Nodo más lejano</span>
           </div>
         </div>
         <div class="detalles">
+          <div class="panel edicion">
+            <h3>Editar la red</h3>
+            <form id="form-nodo">
+              <label>Nodo existente</label>
+              <div class="controles">
+                <input id="nodo-id" type="number" placeholder="ID" required>
+                <button type="button" id="cambiar-fuente">Cambiar fuente</button>
+                <button type="button" id="quitar-nodo">Quitar nodo</button>
+              </div>
+            </form>
+            <form id="form-nuevo">
+              <label>Nuevo nodo</label>
+              <div class="controles">
+                <input id="nuevo-x" type="number" step="any" placeholder="x" required>
+                <input id="nuevo-y" type="number" step="any" placeholder="y" required>
+                <label class="casilla"><input id="nuevo-fuente" type="checkbox"> Fuente</label>
+                <button>Agregar nodo</button>
+              </div>
+            </form>
+            <form id="form-tuberia">
+              <label>Tubería (si ya existe, se cambia su capacidad)</label>
+              <div class="controles">
+                <input id="tuberia-u" type="number" placeholder="Nodo" required>
+                <input id="tuberia-v" type="number" placeholder="Nodo" required>
+                <input id="tuberia-capacidad" type="number" step="any" min="0" placeholder="Capacidad" required>
+                <button>Guardar tubería</button>
+              </div>
+            </form>
+          </div>
+          <div class="panel">
+            <h3>Frescura, flujo máximo y muestreo</h3>
+            <ul id="lejanos"></ul>
+            <p id="recorrido"></p>
+          </div>
           <div class="panel">
             <h3>Sectores y cierres</h3>
             <ul id="sectores"></ul>
@@ -94,6 +129,19 @@
         item.textContent = "Sin fuente alcanzable: " + sinFuente.join(", ");
         porId("sectores").append(item);
       }
+
+      porId("lejanos").replaceChildren();
+      datos.lejanos.forEach(([fuente, nodo, distancia], i) => {
+        const item = document.createElement("li");
+        item.style.borderColor = colores[fuente] || paleta[i % paleta.length];
+        item.textContent = "Fuente " + fuente + " → nodo más lejano " + nodo + " (" +
+          formato.format(distancia) + ") · flujo máximo " + formato.format(datos.flujos[i].flujo_maximo);
+        porId("lejanos").append(item);
+      });
+      porId("recorrido").textContent = datos.recorrido
+        ? "Muestreo desde la oficina " + datos.oficina + ": " + formato.format(datos.recorrido[2]) +
+          " de distancia total (" + datos.recorrido[1].length + " tramos)."
+        : "No hay recorrido de muestreo: hay nodos sin conexión con la oficina.";
 
       tuberias = datos.tuberias;
       pagina = 0;
@@ -160,16 +208,18 @@
       }
 
       contexto.setLineDash([]);
+      const lejanos = new Set(datos.lejanos.map(([, nodo]) => String(nodo)));
       const marcas = Object.entries(datos.nodos).map(([etiqueta, coordenadas]) => {
         const [x, y] = posicion(coordenadas);
-        const radio = datos.fuentes.includes(Number(etiqueta)) ? 8 : 4;
+        const radio = datos.fuentes.includes(Number(etiqueta)) ? 8 : lejanos.has(etiqueta) ? 6 : 4;
         return { etiqueta, x, y, radio, color: colores[etiqueta] || "#677685" };
       });
 
-      for (const { x, y, radio, color } of marcas) {
+      for (const { etiqueta, x, y, radio, color } of marcas) {
         contexto.fillStyle = color;
         contexto.beginPath();
-        contexto.arc(x, y, radio, 0, 2 * Math.PI);
+        if (lejanos.has(etiqueta) && radio === 6) contexto.rect(x - radio, y - radio, 2 * radio, 2 * radio);
+        else contexto.arc(x, y, radio, 0, 2 * Math.PI);
         contexto.fill();
       }
       dibujarEtiquetas(contexto, marcas);
@@ -227,6 +277,107 @@
       }
     }
 
+    // Red cargada en el navegador. Cada cambio se convierte otra vez al formato
+    // del archivo y se manda al servidor para recalcular todo.
+    let red = null;
+    let nombreRed = "";
+
+    function leerTexto(texto) {
+      const lineas = texto.split(/\r?\n/);
+      const nueva = { nodos: new Map(), aristas: [], resto: [], oficinas: [] };
+      let seccion = "";
+      for (const linea of lineas.slice(1)) {
+        const limpia = linea.trim();
+        if (!limpia) continue;
+        if (limpia.startsWith("[")) seccion = limpia;
+        if (seccion === "[NODES]" && !limpia.startsWith("[")) {
+          const [id, x, y, fuente] = limpia.split(/\s+/);
+          nueva.nodos.set(Number(id), [Number(x), Number(y), fuente === "1"]);
+        } else if (seccion === "[EDGES]" && !limpia.startsWith("[")) {
+          const [u, v, capacidad] = limpia.split(/\s+/);
+          nueva.aristas.push([Number(u), Number(v), Number(capacidad)]);
+        } else if (seccion !== "[NODES]" && seccion !== "[EDGES]") {
+          nueva.resto.push(limpia);
+          if (["[OFFICE]", "[OFFICES]", "[NEW OFFICE]"].includes(seccion) && !limpia.startsWith("[")) {
+            nueva.oficinas.push(Number(limpia));
+          }
+        }
+      }
+      return nueva;
+    }
+
+    function escribirTexto(datos) {
+      const lineas = [datos.nodos.size + " " + datos.aristas.length, "[NODES]"];
+      for (const [id, [x, y, fuente]] of datos.nodos) lineas.push(id + " " + x + " " + y + " " + (fuente ? 1 : 0));
+      lineas.push("[EDGES]");
+      for (const [u, v, capacidad] of datos.aristas) lineas.push(u + " " + v + " " + capacidad);
+      return [...lineas, ...datos.resto].join("\n") + "\n";
+    }
+
+    async function analizar(texto) {
+      const respuesta = await fetch("/analizar", { method: "POST", body: texto });
+      const datos = await respuesta.json();
+      if (!respuesta.ok) throw new Error(datos.error);
+      return datos;
+    }
+
+    function avisar(mensaje) {
+      const estado = porId("estado");
+      estado.classList.remove("solo-lectores");
+      estado.textContent = mensaje;
+    }
+
+    async function editar(cambio) {
+      if (!red) return;
+      const anterior = { nodos: new Map(red.nodos), aristas: red.aristas.map((a) => [...a]),
+                         resto: red.resto, oficinas: red.oficinas };
+      try {
+        const error = cambio();
+        if (error) throw new Error(error);
+        mostrar(await analizar(escribirTexto(red)), nombreRed + " (editada)");
+        avisar("Red actualizada.");
+      } catch (error) {
+        red = anterior;
+        avisar(error.message);
+      }
+    }
+
+    const numero = (id) => Number(porId(id).value);
+
+    porId("cambiar-fuente").addEventListener("click", () => editar(() => {
+      const nodo = red.nodos.get(numero("nodo-id"));
+      if (!nodo) return "Ese nodo no existe.";
+      nodo[2] = !nodo[2];
+    }));
+
+    porId("quitar-nodo").addEventListener("click", () => editar(() => {
+      const id = numero("nodo-id");
+      if (!red.nodos.has(id)) return "Ese nodo no existe.";
+      if (red.oficinas.includes(id)) return "No se puede quitar un nodo que es oficina.";
+      red.nodos.delete(id);
+      red.aristas = red.aristas.filter(([u, v]) => u !== id && v !== id);
+    }));
+
+    porId("form-nuevo").addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      editar(() => {
+        const id = Math.max(0, ...red.nodos.keys()) + 1;
+        red.nodos.set(id, [numero("nuevo-x"), numero("nuevo-y"), porId("nuevo-fuente").checked]);
+        porId("nodo-id").value = id;
+      });
+    });
+
+    porId("form-tuberia").addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      editar(() => {
+        const u = numero("tuberia-u"), v = numero("tuberia-v"), capacidad = numero("tuberia-capacidad");
+        if (!red.nodos.has(u) || !red.nodos.has(v) || u === v) return "Elige dos nodos distintos que existan.";
+        const existente = red.aristas.find(([a, b]) => conexion(a, b) === conexion(u, v));
+        if (existente) existente[2] = capacidad;
+        else red.aristas.push([u, v, capacidad]);
+      });
+    });
+
     porId("carga").addEventListener("submit", async (evento) => {
       evento.preventDefault();
       const archivo = porId("archivo").files[0];
@@ -238,9 +389,10 @@
       estado.textContent = "Analizando la red…";
 
       try {
-        const respuesta = await fetch("/analizar", { method: "POST", body: archivo });
-        const datos = await respuesta.json();
-        if (!respuesta.ok) throw new Error(datos.error);
+        const texto = await archivo.text();
+        const datos = await analizar(texto);
+        red = leerTexto(texto);
+        nombreRed = archivo.name;
         mostrar(datos, archivo.name);
         estado.classList.add("solo-lectores");
         estado.textContent = "Análisis completado.";

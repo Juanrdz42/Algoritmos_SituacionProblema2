@@ -88,6 +88,13 @@ canvas {
 .leyenda span { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.875rem; }
 .marca-fuente { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--azul); }
 .marca-cierre { width: 1.25rem; border-top: 2px dashed #b9233b; }
+.marca-lejano { width: 0.6rem; height: 0.6rem; background: var(--azul); }
+
+.edicion form { border: 0; padding: 0; margin-bottom: 0.6rem; }
+.edicion input { width: 5.5rem; }
+.edicion .casilla { display: inline-flex; align-items: center; gap: 0.25rem; margin: 0; font-weight: 400; }
+.edicion .casilla input { width: auto; }
+#recorrido { margin: 0.55rem 0 0; font-size: 0.875rem; }
 
 ul { margin: 0; padding: 0; list-style: none; }
 li {

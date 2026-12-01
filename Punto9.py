@@ -4,19 +4,24 @@ from math import isfinite
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from Punto3 import sectorizar
+from Punto3 import calcular_distancias_fuentes, sectorizar
 from Punto1 import leer_grafo
 from Punto2 import calcular_longitudes
+from Punto4 import nodos_mas_lejanos
+from Punto5 import flujo_por_sector
+from Punto6 import recorrido_muestreo
 
 # Punto 9. Vista básica de la red
 """La página recibe un archivo de la red y muestra el resultado de los
-puntos 1 a 3. El servidor utiliza las funciones de Python del proyecto para
+puntos 1 a 6. También permite editar la red y, después de cada cambio, vuelve
+a calcular todo. El servidor utiliza las funciones de Python del proyecto para
 hacer los cálculos y envía los resultados al navegador, que dibuja el mapa.
 
 ServidorRed atiende las solicitudes de la página. do_GET entrega el HTML
-y el CSS. do_POST valida el archivo, carga la instancia y calcula longitudes
-y sectores. enviar_json convierte el resultado o el error a JSON. responder
-envía el contenido con su tipo y el código de estado.
+y el CSS. do_POST valida el archivo, carga la instancia y calcula longitudes,
+sectores, nodos más lejanos, flujo máximo y el recorrido de muestreo.
+enviar_json convierte el resultado o el error a JSON. responder envía el
+contenido con su tipo y el código de estado.
 """
 
 
@@ -58,10 +63,19 @@ class ServidorRed(BaseHTTPRequestHandler):
                 raise ValueError("Coordenadas inválidas.")
             if any(not isfinite(c) or not isfinite(l) for _, _, c, l in tuberias):
                 raise ValueError("Capacidades o longitudes inválidas.")
-            sectores, cerradas = sectorizar(red["grafo"], red["fuentes"])
+            distancias = calcular_distancias_fuentes(red["grafo"], red["fuentes"])
+            sectores, cerradas = sectorizar(red["grafo"], red["fuentes"], distancias)
+            lejanos = nodos_mas_lejanos(sectores, distancias)
+            flujos = flujo_por_sector(red["aristas"], sectores, lejanos)
         except (ValueError, KeyError, OverflowError):
             self.enviar_json(400, {"error": "El archivo no tiene el formato de una instancia de la red."})
             return
+
+        # Si un cambio deja nodos sin conexión con la oficina, no hay recorrido.
+        try:
+            recorrido = recorrido_muestreo(red["grafo"], red["oficina"], 1000, 27)
+        except ValueError:
+            recorrido = None
 
         self.enviar_json(200, {
             "nodos": red["nodos"],
@@ -69,6 +83,10 @@ class ServidorRed(BaseHTTPRequestHandler):
             "tuberias": tuberias,
             "sectores": sectores,
             "cerradas": cerradas,
+            "lejanos": lejanos,
+            "flujos": flujos,
+            "oficina": red["oficina"],
+            "recorrido": recorrido,
         })
 
     def enviar_json(self, estado, datos):
